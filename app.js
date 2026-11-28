@@ -2,7 +2,7 @@
  * Every record lives only in this browser's IndexedDB on this device.
  * The only network requests are exchange-rate lookups, which carry nothing but currency codes. */
 
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 const BOOT_AT = Date.now();
 const DEMO = document.documentElement.dataset.demo === '1';
 const BASE = 'SEK';
@@ -114,11 +114,12 @@ const STR = {
     impPdfPwTitle: 'PDF 密码', impPdfPwLead: '这个 PDF 设了打开密码。密码只用来在这台手机上打开文件，不会保存。', impOpen: '打开', impAllDup: '这份账单里的交易之前都已经导入过了。',
     diagLead: '下面的格式信息只保留了文件的结构：所有字母都换成了 a，数字都换成了 9，不含真实的金额、日期和名称，可以放心发给帮你排查的人。',
     diagCopy: '复制格式信息', diagCopied: '格式信息已复制', diagSelect: '已选中格式信息，请手动复制', diagShow: '查看内容', diagWrong: '识别得不对？复制格式信息',
-    impFound: '{n} 笔交易', impRange: '{a} 至 {b}', impDup: '{n} 笔之前已导入过，已自动跳过。', impUnchecked: '转账、未入账和可能已手动记过的 {n} 笔默认不导入，需要时可以勾选。',
+    impFound: '{n} 笔交易', impRange: '{a} 至 {b}', impDup: '{n} 笔之前已导入过，已自动跳过。', impUnchecked: '转账、未入账、可能已记过或之前丢弃的 {n} 笔默认不导入，需要时可以勾选。',
     impAllPositive: '所有金额都是正数。如果这是信用卡账单，点“正负号互换”。', impFlip: '正负号互换', impAll: '全选', impNone: '全不选', impCur: '账单币种',
     impCurAsk: '没能识别出这份账单的货币', impCurAskSub: '请选择账单里金额的币种：', impCurAuto: '已识别为{n}（{c}），不对的话点下面的币种修改。', impCurRows: '每笔交易按各自写明的币种导入。', impPickCur: '先选择货币', impMixed: '多币种',
     impMap: '列对应', impMapSum: '日期 {d}，说明 {t}，金额 {a}', impColDate: '日期列', impColText: '说明列', impColAmt: '金额列', impColBal: '余额列（可选）', impColNone: '无',
-    impGo: '导入 {n} 笔', impDone: '已导入 {n} 笔', impNoneSel: '请至少选择一笔', tagTransfer: '转账', tagPending: '未入账', tagMaybe: '可能已记过',
+    impGo: '全部导入 {n} 笔', impOne: '逐笔导入', impDone: '已导入 {n} 笔', impNoneSel: '请至少选择一笔', tagTransfer: '转账', tagPending: '未入账', tagMaybe: '可能已记过', tagDropped: '丢弃过',
+    rvList: '列表', rvDrop: '丢弃', rvUndo: '撤销上一笔', rvOf: '第 {i} 笔，共 {n} 笔', rvDone: '已导入 {n} 笔，丢弃 {d} 笔', rvNone: '丢弃了 {n} 笔，没有导入', rvPaused: '已保存 {n} 笔，还剩 {m} 笔',
     srcText: '粘贴的文本', srcCSV: 'CSV 表格', srcExcel: 'Excel 表格', srcPDF: 'PDF 对账单', srcPay: '付款记录',
     pasteChip: '粘贴', pastePay: '粘贴银行短信或 Apple Pay 记录', pasteNone: '剪贴板里没有找到付款信息', pasteDenied: '没能读取剪贴板',
     pasteDup: '这笔已经记过了', pasteMaybe: '可能已经记过：{n}，请核对一下', payDefault: '刷卡消费', cardEnd: '尾号{c}',
@@ -203,11 +204,12 @@ const STR = {
     impPdfPwTitle: 'PDF password', impPdfPwLead: 'This PDF is password-protected. The password is only used to open the file on this phone and isn’t saved.', impOpen: 'Open', impAllDup: 'Every transaction in this statement was imported before.',
     diagLead: 'This format info keeps only the file’s structure: every letter becomes a and every digit becomes 9, so it has no real amounts, dates or names. It’s safe to send to whoever is helping you.',
     diagCopy: 'Copy format info', diagCopied: 'Format info copied', diagSelect: 'Format info selected. Copy it manually', diagShow: 'Show contents', diagWrong: 'Something wrong? Copy format info',
-    impFound: '{n} transactions', impRange: '{a} to {b}', impDup: '{n} were imported before and are skipped.', impUnchecked: '{n} transfers, pending or possibly already recorded entries are unchecked. Tick any you want.',
+    impFound: '{n} transactions', impRange: '{a} to {b}', impDup: '{n} were imported before and are skipped.', impUnchecked: '{n} transfers, pending, possibly recorded or earlier discarded entries are unchecked. Tick any you want.',
     impAllPositive: 'Every amount is positive. If this is a credit card statement, tap “Flip signs”.', impFlip: 'Flip signs', impAll: 'Select all', impNone: 'Select none', impCur: 'Statement currency',
     impCurAsk: 'Couldn’t tell which currency this statement uses', impCurAskSub: 'Choose the currency of its amounts:', impCurAuto: 'Detected {n} ({c}). If that’s wrong, tap the currency below.', impCurRows: 'Each transaction uses the currency stated with it.', impPickCur: 'Choose a currency first', impMixed: 'Mixed',
     impMap: 'Columns', impMapSum: 'Date {d}, description {t}, amount {a}', impColDate: 'Date', impColText: 'Description', impColAmt: 'Amount', impColBal: 'Balance (optional)', impColNone: 'None',
-    impGo: 'Import {n}', impDone: 'Imported {n}', impNoneSel: 'Select at least one', tagTransfer: 'Transfer', tagPending: 'Pending', tagMaybe: 'Maybe recorded',
+    impGo: 'Import all {n}', impOne: 'One by one', impDone: 'Imported {n}', impNoneSel: 'Select at least one', tagTransfer: 'Transfer', tagPending: 'Pending', tagMaybe: 'Maybe recorded', tagDropped: 'Discarded',
+    rvList: 'List', rvDrop: 'Discard', rvUndo: 'Undo last', rvOf: '{i} of {n}', rvDone: 'Imported {n}, discarded {d}', rvNone: 'Discarded {n}, nothing imported', rvPaused: 'Saved {n} · {m} still to go',
     srcText: 'Pasted text', srcCSV: 'CSV table', srcExcel: 'Excel table', srcPDF: 'PDF statement', srcPay: 'Payments',
     pasteChip: 'Paste', pastePay: 'Paste a bank text or Apple Pay record', pasteNone: 'No payment found on the clipboard', pasteDenied: 'Couldn’t read the clipboard',
     pasteDup: 'This one is already recorded', pasteMaybe: 'This may already be recorded: {n}. Have a look', payDefault: 'Card payment', cardEnd: 'card ··{c}',
@@ -389,7 +391,7 @@ const S = {
   stats: { mode: 'month', type: 'expense' }, search: '', searchOpen: false, scroll: {},
   tx: [], cats: [], settings: structuredClone(DEFAULT_SETTINGS), budget: { total: null, cats: {} }, rules: {},
   rates: { latest: null, hist: {}, series: {} }, lastCat: {}, recentCur: [], volatile: false,
-  lockUI: { mode: 'face', entered: '', msg: '' }, hiddenAt: 0, extUntil: 0, imp: null,
+  lockUI: { mode: 'face', entered: '', msg: '' }, hiddenAt: 0, extUntil: 0, imp: null, review: null, skipped: new Set(),
 };
 let F = null; // the entry form currently open
 
@@ -439,8 +441,8 @@ const saveSettings = () => db.set('settings', S.settings);
 const sortTx = () => S.tx.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0)));
 
 async function loadData() {
-  const [tx, cats, budget, rules, rates, lastCat, recentCur] = await Promise.all(
-    ['tx', 'cats', 'budget', 'rules', 'rates', 'lastCat', 'recentCur'].map(k => (k === 'tx' ? db.all() : db.get(k))));
+  const [tx, cats, budget, rules, rates, lastCat, recentCur, skipped] = await Promise.all(
+    ['tx', 'cats', 'budget', 'rules', 'rates', 'lastCat', 'recentCur', 'skipped'].map(k => (k === 'tx' ? db.all() : db.get(k))));
   S.tx = tx || [];
   S.cats = cats?.length ? cats : DEFAULT_CATS.map(c => ({ ...c }));
   if (!cats?.length) await db.set('cats', S.cats);
@@ -450,8 +452,10 @@ async function loadData() {
   S.rates.hist ||= {}; S.rates.series ||= {};
   S.lastCat = lastCat || {};
   S.recentCur = recentCur || [];
+  S.skipped = new Set(Array.isArray(skipped) ? skipped : []);
   sortTx();
 }
+const saveSkipped = () => db.set('skipped', [...S.skipped].slice(-3000));
 
 /* ───────────────────────── formatting ───────────────────────── */
 
@@ -1549,18 +1553,21 @@ function openEntry(tx) {
     id: 'entry', tall: true, cls: 'entry',
     titleHTML: segmented('f-type', F.type, [['expense', t('expense')], ['income', t('income')]]),
     right: tx ? html`<button class="icon-btn danger" data-act="f-delete" aria-label="${t('delete')}">${ic('trash')}</button>` : '',
-    body: html`<div class="f-amount" id="f-amount">${amountHTML()}</div>
-      <div class="f-cats" id="f-cats">${catGridHTML()}</div>
-      <div class="f-meta">
-        <label class="chip date-chip">${ic('calendar')}<span id="f-date-l">${fmtDayShort(F.date)}</span><input type="date" value="${F.date}" data-change="f-date" aria-label="${t('date')}"></label>
-        ${tx ? '' : html`<button class="chip paste-chip" data-act="f-paste" aria-label="${t('pastePay')}">${ic('paste')}<span>${t('pasteChip')}</span></button>`}
-        <input class="f-note" id="f-note" type="text" placeholder="${t('notePh')}" value="${F.note}" data-input="f-note" maxlength="80" enterkeyhint="done" autocomplete="off">
-      </div>`,
+    body: entryBodyHTML(!tx),
     foot: html`<div class="kp" id="kp">${keypadHTML()}</div>`,
     onClose: () => { F = null; },
   });
   if (F.cur !== BASE && !tx) loadRate();
   fitAmount();
+}
+function entryBodyHTML(paste) {
+  return html`<div class="f-amount" id="f-amount">${amountHTML()}</div>
+    <div class="f-cats" id="f-cats">${catGridHTML()}</div>
+    <div class="f-meta">
+      <label class="chip date-chip">${ic('calendar')}<span id="f-date-l">${fmtDayShort(F.date)}</span><input type="date" value="${F.date}" data-change="f-date" aria-label="${t('date')}"></label>
+      ${paste ? html`<button class="chip paste-chip" data-act="f-paste" aria-label="${t('pastePay')}">${ic('paste')}<span>${t('pasteChip')}</span></button>` : ''}
+      <input class="f-note" id="f-note" type="text" placeholder="${t('notePh')}" value="${F.note}" data-input="f-note" maxlength="80" enterkeyhint="done" autocomplete="off">
+    </div>`;
 }
 // The rate is kept as kronor per unit but shown against the app's currency (or kronor when they're the same).
 function rateQuote() {
@@ -1588,7 +1595,7 @@ function keypadHTML() {
   return html`${k('1')}${k('2')}${k('3')}<button class="fn" data-act="kp" data-k="del" data-hx aria-label="${t('delete')}">${ic('backspace')}${hxs()}</button>
     ${k('4')}${k('5')}${k('6')}${k('+', '+', 'fn')}
     ${k('7')}${k('8')}${k('9')}${k('-', MINUS, 'fn')}
-    ${k('.', '.', dpOf(F.cur) ? '' : 'dim')}${k('0')}<button class="save ${F.type}" data-act="kp-save" id="kp-save" data-hx><span class="kp-l">${hasOp(F.expr) ? '=' : t('save')}</span>${hxs()}</button>`;
+    ${k('.', '.', dpOf(F.cur) ? '' : 'dim')}${k('0')}${F.review ? html`<button class="drop" data-act="rv-drop" id="kp-drop" data-hx>${t('rvDrop')}${hxs()}</button>` : ''}<button class="save ${F.type}${F.review ? ' one' : ''}" data-act="kp-save" id="kp-save" data-hx><span class="kp-l">${hasOp(F.expr) ? '=' : t('save')}</span>${hxs()}</button>`;
 }
 const updAmount = () => {
   if (!F) return;
@@ -2154,8 +2161,9 @@ async function exportCSV() {
 async function eraseAll() {
   if (!await confirmDialog({ title: t('eraseTitle'), message: t('eraseMsg'), ok: t('eraseOk'), danger: true })) return;
   await db.clear();
-  Object.assign(S, { tx: [], cats: DEFAULT_CATS.map(c => ({ ...c })), budget: { total: null, cats: {} }, rules: {}, lastCat: {}, recentCur: [] });
+  Object.assign(S, { tx: [], cats: DEFAULT_CATS.map(c => ({ ...c })), budget: { total: null, cats: {} }, rules: {}, lastCat: {}, recentCur: [], skipped: new Set() });
   await Promise.all(['cats', 'budget', 'rules', 'lastCat', 'recentCur'].map(k => db.set(k, S[k])));
+  await saveSkipped();
   S.settings.lastBackup = null; await saveSettings();
   S.tab = 'home'; renderApp();
   toast(t('erased'));
@@ -3017,9 +3025,10 @@ function buildCands(P) {
       maybe = !!r.maybe || (!!cur && (S.tx.some(x => samePurchase(me, asPurchase(x))) || paid.some(p => samePurchase(me, p))));
       paid.push(me);
     }
+    const dropped = !dup && S.skipped.has(ext); // discarded in a one-by-one import before
     const prev = P.cands?.find(c => c.ext === ext);
-    const on = prev?.touched ? prev.on : !transfer && !pending && !maybe;
-    return { ...r, cur, amt, type, ext, dup, transfer, pending, maybe, cat: prev?.manual ? prev.cat : guessCat(r.text, r.kind, type), manual: !!prev?.manual, touched: !!prev?.touched, on: !dup && on };
+    const on = prev?.touched ? prev.on : !transfer && !pending && !maybe && !dropped;
+    return { ...r, cur, amt, type, ext, dup, transfer, pending, maybe, dropped, cat: prev?.manual ? prev.cat : guessCat(r.text, r.kind, type), manual: !!prev?.manual, touched: !!prev?.touched, on: !dup && on };
   });
 }
 function openImport() {
@@ -3118,7 +3127,7 @@ function previewBody(P) {
   if (P.diag) S.diagText = P.diag;
   const list = P.cands.filter(c => !c.dup);
   const dups = P.cands.length - list.length;
-  const off = list.filter(c => c.transfer || c.pending || c.maybe).length;
+  const off = list.filter(c => c.transfer || c.pending || c.maybe || c.dropped).length;
   const dates = P.cands.map(c => c.date).sort();
   const allPos = P.recs.length >= 3 && P.recs.every(r => r.amount > 0);
   const colName = i => (i >= 0 ? String.fromCharCode(65 + (i % 26)) : '—');
@@ -3156,7 +3165,7 @@ function impRowHTML(c, i) {
     <div class="imp-main">
       <div class="imp-l1"><span class="imp-text">${c.text || '—'}</span><span class="imp-amt num ${c.type === 'income' ? 'in' : ''}">${S.imp?.mixed && c.cur ? fmtMoney(c.amt, c.cur, sign) : sign + fmtNum(c.amt, dpOf(c.cur || BASE))}</span></div>
       <div class="imp-l2"><span class="num">${fmtDate(c.date)}</span>
-        ${c.transfer ? html`<span class="tag">${t('tagTransfer')}</span>` : ''}${c.pending ? html`<span class="tag">${t('tagPending')}</span>` : ''}${c.maybe ? html`<span class="tag warn">${t('tagMaybe')}</span>` : ''}
+        ${c.transfer ? html`<span class="tag">${t('tagTransfer')}</span>` : ''}${c.pending ? html`<span class="tag">${t('tagPending')}</span>` : ''}${c.maybe ? html`<span class="tag warn">${t('tagMaybe')}</span>` : ''}${c.dropped ? html`<span class="tag">${t('tagDropped')}</span>` : ''}
         <button class="imp-cat" data-act="imp-cat" data-i="${i}" style="--c:${cat.color}"><i></i>${catName(cat)}</button></div>
     </div></li>`;
 }
@@ -3168,7 +3177,10 @@ function setImportCur(P, c) {
 function previewFoot(P) {
   const on = P.cands.filter(c => c.on && !c.dup), n = on.length;
   if (on.some(c => !c.cur)) return html`<button class="btn primary wide" data-act="imp-confirm" disabled>${t('impPickCur')}</button>`;
-  return html`<button class="btn primary wide" data-act="imp-confirm" data-hx ${n ? '' : 'disabled'}><span>${t('impGo', { n })}</span>${hxs()}</button>`;
+  const off = n ? '' : 'disabled';
+  return html`<div class="imp-go">
+    <button class="btn" data-act="imp-review" data-hx ${off}>${ic('receipt')}<span>${t('impOne')}</span>${hxs()}</button>
+    <button class="btn primary" data-act="imp-confirm" data-hx ${off}><span>${t('impGo', { n })}</span>${hxs()}</button></div>`;
 }
 async function confirmImport(P) {
   const chosen = P.cands.filter(c => c.on && !c.dup);
@@ -3190,6 +3202,7 @@ async function confirmImport(P) {
   });
   await db.putMany(txs);
   S.tx.push(...txs); sortTx();
+  if (chosen.filter(c => S.skipped.delete(c.ext)).length) saveSkipped();
   let learned = false;
   for (const c of chosen) if (c.manual && c.text) { S.rules[merchantKey(c.text)] = c.cat; learned = true; }
   if (learned) await db.set('rules', S.rules);
@@ -3201,6 +3214,185 @@ async function confirmImport(P) {
   flipPlay(snap ? { ...snap, tab: 'home' } : null, new Set(txs.map(x => 't:' + x.id)));
   toast(t('impDone', { n: txs.length }), { icon: 'check' });
   ensureDispSeries();
+}
+
+/* One by one: each ticked transaction opens in the entry form, under a slip that keeps the statement's
+   own line, and is saved as edited or discarded. Leaving halfway keeps what was saved and goes back to
+   the list, where the rest still wait; a discarded line stays unticked the next time it's imported. */
+function openReview(P) {
+  const queue = P.cands.filter(c => c.on && !c.dup);
+  if (!queue.length) { toast(t('impNoneSel')); return; }
+  if (queue.some(c => !c.cur)) { shake('#imp-ask'); return; }
+  const R = { P, queue, i: 0, saved: [], dropped: 0, hist: [], done: false, busy: false };
+  S.review = R;
+  F = reviewForm(queue[0]);
+  openSheet({
+    id: 'entry', tall: true, cls: 'entry review',
+    left: html`<button class="txt-btn back-btn" data-act="rv-back">${ic('chevL')}<span>${t('rvList')}</span></button>`,
+    titleHTML: segmented('f-type', F.type, [['expense', t('expense')], ['income', t('income')]]),
+    right: html`<button class="icon-btn sm rv-undo" data-act="rv-undo" aria-label="${t('rvUndo')}" disabled>${ic('undo')}</button>`,
+    body: html`<div class="rv-stage" id="rv-stage" aria-live="polite">${reviewStubHTML(R)}</div>${entryBodyHTML(false)}`,
+    foot: html`<div class="kp" id="kp">${keypadHTML()}</div>`,
+    onClose: () => { F = null; leaveReview(R); },
+  });
+  loadRate();
+  fitAmount();
+  revealCat();
+}
+function reviewForm(c, keep) {
+  const a = c.amt;
+  return { review: true, cand: c, type: c.type, cur: c.cur, expr: Number.isInteger(a) ? String(a) : a.toFixed(dpOf(c.cur)),
+    rate: c.cur === BASE ? 1 : latestPer(c.cur) || 0, rateDate: null, rateManual: false, cat: c.cat, date: c.date, note: cleanText(c.text), ...keep };
+}
+const formKeep = () => ({ type: F.type, cur: F.cur, expr: F.expr, rate: F.rate, rateDate: F.rateDate, rateManual: F.rateManual, cat: F.cat, date: F.date, note: F.note });
+function reviewStubHTML(R) {
+  const c = R.queue[R.i], n = R.queue.length, sign = c.type === 'expense' ? MINUS : '+';
+  const tags = [c.transfer && t('tagTransfer'), c.pending && t('tagPending'), c.maybe && t('tagMaybe'), c.dropped && t('tagDropped')].filter(Boolean);
+  return html`<div class="rv-stub" id="rv-stub" role="group" aria-label="${t('rvOf', { i: R.i + 1, n })}">
+    <div class="rv-l1"><span class="rv-n num">${R.i + 1}<i>/</i>${n}</span><span class="rv-bar"><i style="width:${(((R.i + 1) / n) * 100).toFixed(2)}%"></i></span>${tags.map(x => html`<span class="tag">${x}</span>`)}<span class="rv-d num">${fmtDate(c.date)}</span></div>
+    <div class="rv-l2"><span class="rv-t">${c.text || '—'}</span><span class="rv-a num ${c.type === 'income' ? 'in' : ''}">${R.P.mixed ? fmtMoney(c.amt, c.cur, sign) : sign + fmtNum(c.amt, dpOf(c.cur))}</span></div>
+  </div>`;
+}
+// The category the guess picked may sit below the fold of the grid.
+function revealCat() {
+  const g = $('#f-cats'), on = g?.querySelector('.cat.on');
+  if (!on) return;
+  const gr = g.getBoundingClientRect(), r = on.getBoundingClientRect();
+  if (r.top < gr.top || r.bottom > gr.bottom) g.scrollTop += r.top - gr.top - 8;
+}
+// Show the transaction at R.i. The slip that was on top leaves the way its answer went: saved slips move
+// on to the left, discarded ones tear off like a receipt, and Undo brings the last one back from the left.
+function showReviewItem(R, how, keep) {
+  const sh = sheetById('entry'), stage = $('#rv-stage');
+  if (!sh || !stage || S.review !== R) return;
+  const old = $('#rv-stub'), from = old?.querySelector('.rv-bar i')?.style.width;
+  const ghost = old && motionOK() ? old.cloneNode(true) : null;
+  const box = old ? { top: old.offsetTop, left: old.offsetLeft, width: old.offsetWidth, height: old.offsetHeight } : null;
+  F = reviewForm(R.queue[R.i], keep);
+  stage.innerHTML = reviewStubHTML(R).s;
+  sh.el.querySelectorAll('[data-act="f-type"]').forEach(b => { const on = b.dataset.v === F.type; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  syncSegs(sh.el);
+  $('#f-cats').innerHTML = catGridHTML().s;
+  $('#kp').innerHTML = keypadHTML().s;
+  const di = sh.el.querySelector('.date-chip input');
+  if (di) di.value = F.date;
+  $('#f-date-l').textContent = fmtDayShort(F.date);
+  $('#f-note').value = F.note;
+  const undo = sh.el.querySelector('[data-act="rv-undo"]');
+  if (undo) undo.disabled = !R.hist.length;
+  if (F.rateManual) updAmount(); else loadRate();
+  revealCat();
+  const stub = $('#rv-stub'), bar = stub.querySelector('.rv-bar i');
+  if (from && bar) { const to = bar.style.width; bar.style.width = from; bar.getBoundingClientRect(); bar.style.width = to; }
+  if (!ghost) return;
+  const back = how === 'undo', dx = back ? -28 : 28;
+  ghost.removeAttribute('id'); ghost.classList.add('rv-ghost'); ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+  Object.assign(ghost.style, { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px` });
+  stage.appendChild(ghost);
+  // the old slip clears out before the new one settles, so their lines never sit on top of each other
+  const drop = how === 'drop';
+  let out;
+  if (drop) {
+    const { width: w, height: h } = box;
+    out = ghost.animate([
+      { offset: 0, transform: 'none', clipPath: tornEdges(w, h, 0), opacity: 1, easing: 'cubic-bezier(.2, .7, .3, 1)' },
+      { offset: 0.2, transform: 'translate(-6px, 1px) rotate(-.8deg)', clipPath: tornEdges(w, h, 4), opacity: 1, easing: 'cubic-bezier(.45, 0, .8, .4)' },
+      { offset: 0.6, transform: `translate(${-w * 0.32}px, 16px) rotate(-5deg)`, clipPath: tornEdges(w, h, 4), opacity: 0.3 },
+      { offset: 1, transform: `translate(${-w * 0.6}px, 30px) rotate(-8deg)`, clipPath: tornEdges(w, h, 4), opacity: 0 },
+    ], { duration: 480, fill: 'forwards' });
+  } else out = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dx * 0.7}px)` }], { duration: 150, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+  const rm = () => ghost.remove();
+  out.onfinish = rm; setTimeout(rm, 700);
+  const lag = drop ? 170 : 110;
+  anim(stub, [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE, delay: lag });
+  anim($('#f-amount .amt-wrap'), [{ opacity: 0.15, transform: `translateX(${dx / 2}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE, delay: lag - 20 });
+  anim($('#f-cats .cat.on .tile'), [{ transform: 'scale(.86)' }, { transform: 'none' }], { duration: 360, easing: EASE_OUT, delay: lag });
+}
+async function reviewSave() {
+  const R = S.review;
+  if (!R || !F?.review || R.busy) return;
+  if (hasOp(F.expr)) { const v = evalExpr(F.expr); F.expr = v > 0 ? trimNum(v, dpOf(F.cur)) : ''; updAmount(); if (!(v > 0)) { shake('#f-amount .amt-big'); toast(t('negative')); } return; }
+  const amt = evalExpr(F.expr);
+  if (!(amt > 0)) { shake('#f-amount .amt-big'); toast(t('enterAmount')); return; }
+  R.busy = true;
+  try {
+    if (F.ratePromise) { const form = F; await Promise.race([F.ratePromise, new Promise(r => setTimeout(r, 4000))]); if (F !== form) return; }
+    if (F.cur !== BASE && !(F.rate > 0)) { toast(t('needRate')); openRateSheet(); return; }
+    document.activeElement?.blur?.();
+    const c = F.cand, now = Date.now(), rate = F.cur === BASE ? 1 : F.rate, amount = roundDp(amt, dpOf(F.cur));
+    const tx = { id: uid(), type: F.type, amount, currency: F.cur, rate, base: round2(amount * rate), cat: F.cat, date: F.date, note: F.note.trim(), src: 'import', ext: c.ext,
+      ...(c.via ? { via: c.via } : {}), ...(c.card ? { card: c.card } : {}), ts: now, mt: now };
+    const keep = formKeep();
+    await db.put(tx);
+    S.tx.push(tx); sortTx();
+    if (S.skipped.delete(c.ext)) saveSkipped();
+    // a category picked here is remembered for that merchant, and its later lines in this import follow
+    const key = c.text && F.type === c.type && (F.cat !== c.cat || c.manual) ? merchantKey(c.text) : '';
+    if (key) {
+      S.rules[key] = F.cat; db.set('rules', S.rules);
+      for (const o of R.queue.slice(R.i + 1)) if (!o.manual && o.type === F.type && merchantKey(o.text) === key) o.cat = F.cat;
+    }
+    if (tx.currency !== BASE) { S.recentCur = [tx.currency, ...S.recentCur.filter(x => x !== tx.currency)].slice(0, 5); db.set('recentCur', S.recentCur); }
+    R.saved.push(tx); R.hist.push({ c, tx, keep });
+    nextReview(R, 'save');
+  } finally { R.busy = false; }
+}
+function reviewDrop() {
+  const R = S.review;
+  if (!R || !F?.review || R.busy) return;
+  document.activeElement?.blur?.();
+  const c = F.cand;
+  S.skipped.add(c.ext); saveSkipped();
+  c.on = false; c.touched = true; // back in the list it shows unticked
+  R.dropped++; R.hist.push({ c, tx: null, keep: formKeep() });
+  nextReview(R, 'drop');
+}
+function nextReview(R, how) {
+  R.i++;
+  if (R.i >= R.queue.length) finishReview(R);
+  else showReviewItem(R, how);
+}
+async function reviewUndo() {
+  const R = S.review;
+  if (!R || R.busy || !R.hist.length) return;
+  R.busy = true;
+  try {
+    const h = R.hist.pop();
+    if (h.tx) {
+      await db.del(h.tx.id);
+      S.tx = S.tx.filter(x => x.id !== h.tx.id);
+      R.saved = R.saved.filter(x => x !== h.tx);
+    } else {
+      if (S.skipped.delete(h.c.ext)) saveSkipped();
+      h.c.on = true; R.dropped--;
+    }
+    R.i = R.queue.indexOf(h.c);
+    showReviewItem(R, 'undo', h.keep);
+  } finally { R.busy = false; }
+}
+function finishReview(R) {
+  R.done = true; S.review = null;
+  const saved = R.saved;
+  const snap = flipSnap();
+  closeAllSheets();
+  S.imp = null;
+  if (saved.length) { S.tab = 'home'; S.search = ''; S.searchOpen = false; S.month = monthOf(saved.map(x => x.date).sort().pop()); }
+  renderApp();
+  flipPlay(snap ? { ...snap, tab: S.tab } : null, new Set(saved.map(x => 't:' + x.id)));
+  if (saved.length) toast(R.dropped ? t('rvDone', { n: saved.length, d: R.dropped }) : t('impDone', { n: saved.length }), { icon: 'check' });
+  else toast(t('rvNone', { n: R.dropped }));
+  if (saved.some(x => x.currency !== dispCur())) ensureDispSeries();
+}
+// Leaving halfway, by the List button or by pulling the sheet down.
+function leaveReview(R) {
+  if (R.done) return;
+  R.done = true;
+  if (S.review === R) S.review = null;
+  if (S.locked || (!R.saved.length && !R.dropped)) return; // locking closes every sheet; nothing to say then
+  buildCands(R.P);
+  refreshAll();
+  if (R.saved.length) toast(t('rvPaused', { n: R.saved.length, m: R.P.cands.filter(c => c.on && !c.dup).length }), { icon: 'check' });
+  if (R.saved.some(x => x.currency !== dispCur())) ensureDispSeries();
 }
 
 /* ───────────────────────── actions ───────────────────────── */
@@ -3263,8 +3455,9 @@ const ACT = {
   'f-type'(el) {
     if (!F || F.type === el.dataset.v) return;
     F.type = el.dataset.v;
-    const lc = S.lastCat[F.type];
-    F.cat = lc && S.cats.some(c => c.id === lc) ? lc : catsOf(F.type)[0]?.id;
+    const lc = S.lastCat[F.type], c = F.cand;
+    if (F.review) F.cat = F.type === c.type ? c.cat : guessCat(c.text, c.kind, F.type);
+    else F.cat = lc && S.cats.some(c => c.id === lc) ? lc : catsOf(F.type)[0]?.id;
     const sh = sheetById('entry');
     sh.el.querySelectorAll('[data-act="f-type"]').forEach(b => { const on = b.dataset.v === F.type; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     syncSegs(sh.el);
@@ -3310,7 +3503,10 @@ const ACT = {
   },
   'f-rate'() { if (F && F.cur !== BASE) openRateSheet(); },
   kp(el) { if (F) kpPress(el.dataset.k); },
-  'kp-save'() { if (F) saveEntry().catch(e => { console.error(e); toast(String(e?.message || e)); }); },
+  'kp-save'() { if (F) (F.review ? reviewSave() : saveEntry()).catch(e => { console.error(e); toast(String(e?.message || e)); }); },
+  'rv-drop'() { reviewDrop(); },
+  'rv-undo'() { reviewUndo().catch(e => { console.error(e); toast(String(e?.message || e)); }); },
+  'rv-back'() { const sh = sheetById('entry'); if (sh) closeSheet(sh); },
   async 'f-delete'() {
     if (!F?.orig) return;
     const tx = F.orig;
@@ -3456,6 +3652,7 @@ const ACT = {
     });
   },
   'imp-confirm'(el) { el.disabled = true; confirmImport(S.imp).catch(e => { console.error(e); toast(String(e?.message || e)); el.disabled = false; }); },
+  'imp-review'() { if (S.imp) openReview(S.imp); },
 };
 const INPUT = {
   search(el) { S.search = el.value; const b = $('#home-body'); if (b) b.innerHTML = homeBody().s; },

@@ -520,6 +520,35 @@ button.srow:active { background: color-mix(in srgb, var(--ink) 5%, transparent);
 .kp .save { grid-column: span 2; background: var(--accent); color: var(--on-accent); font: 600 17px var(--f-ui); }
 .kp .save.income { background: var(--income); color: #fff; }
 
+/* one by one: the statement's own line sits on a slip with a torn edge above the form that edits it.
+   Save sends the slip on to the left, Discard tears it off, Undo brings it back. */
+.kp .save.one { grid-column: auto; }
+.kp button.drop { color: var(--danger); font: 600 17px var(--f-ui); }
+.kp .drop.hit { background-color: color-mix(in srgb, var(--danger) 16%, var(--sunk)); }
+.back-btn { display: inline-flex; align-items: center; margin-left: -7px; padding-right: 8px; }
+.back-btn .ic { width: 23px; height: 23px; stroke-width: 2.1; }
+.rv-undo { color: var(--accent-ink); transition: opacity .3s var(--ease-out), transform .3s var(--ease-out); }
+.rv-undo .ic { width: 21px; height: 21px; }
+.rv-undo:disabled { opacity: .25; }
+.rv-stage { position: relative; flex: none; padding: 0 14px 6px; }
+.rv-stub {
+  --rv-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 6px repeat-x;
+  padding: 10px 14px 17px; border-radius: 12px 12px 0 0; background: var(--sunk);
+  -webkit-mask: var(--rv-mask); mask: var(--rv-mask);
+}
+.rv-l1 { display: flex; align-items: center; gap: 8px; min-height: 18px; font-size: 12.5px; color: var(--ink-3); }
+.rv-n { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rv-n i { margin: 0 3px; font-style: normal; opacity: .55; }
+.rv-bar { flex: 1; min-width: 24px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.rv-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink-2); transition: width .5s var(--ease); }
+.rv-l1 .tag { background: var(--card); }
+.rv-d { white-space: nowrap; }
+.rv-l2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.rv-t { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-a { flex: none; font-size: 15.5px; white-space: nowrap; }
+.rv-a.in { color: var(--income); }
+.rv-ghost { position: absolute; z-index: 2; margin: 0; pointer-events: none; }
+
 /* currency */
 .cur-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 2px; border: 0; background: none; text-align: left; }
 .cur-list li + li .cur-row { border-top: 1px solid var(--rule); }
@@ -600,6 +629,9 @@ button.srow:active { background: color-mix(in srgb, var(--ink) 5%, transparent);
 .imp-map summary small { font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
 .imp-map label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; }
 .imp-map select { max-width: 64%; padding: 7px 8px; border: 0; border-radius: 10px; background: var(--sunk); font-size: 14px; }
+.imp-go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 10px; }
+.imp-go .btn { width: 100%; padding: 0 12px; }
+.imp-go .btn .ic { color: var(--ink-2); }
 .imp-row { display: flex; align-items: flex-start; gap: 11px; padding: 11px 0; border-top: 1px solid var(--rule); }
 .imp-row.off .imp-main { opacity: .45; }
 .ck { flex: none; width: 26px; height: 26px; margin-top: 1px; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--ink-3); border-radius: 50%; background: transparent; color: transparent; transition: background .2s, border-color .2s, transform .3s var(--ease-out); }
@@ -673,7 +705,7 @@ button.srow:active { background: color-mix(in srgb, var(--ink) 5%, transparent);
 .dlg-btn.danger { background: var(--danger); color: #fff; font-weight: 600; }
 #toast {
   position: fixed; z-index: 120; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); display: flex; align-items: center; gap: 14px;
-  max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 14px; background: var(--ink); color: var(--paper);
+  width: max-content; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 14px; background: var(--ink); color: var(--paper);
   font-size: 14.5px; box-shadow: 0 10px 28px rgba(0, 0, 0, .22); opacity: 0; pointer-events: none;
   transform: translate(-50%, 16px) scale(.96); transition: opacity .2s, transform .4s var(--ease);
 }
